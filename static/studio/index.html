@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Farzify Cam Studio</title>
+  <link rel="icon" type="image/png" href="/static/cam/icon-192.png" />
+  <link rel="stylesheet" href="/static/shared/tokens.css?v=36" />
+  <link rel="stylesheet" href="/static/studio/studio.css?v=36" />
+</head>
+<body>
+  <div id="studioShell" class="studio-shell">
+    <!-- ================================================================
+         NATIVE WINDOWS 11 TITLEBAR (LTR layout -> Minimize/Maximize/Close
+         pinned at standard Windows FAR TOP-RIGHT corner!)
+         ================================================================ -->
+    <header class="titlebar pywebview-drag-region" id="titlebar" dir="ltr">
+      <!-- Far Left: Brand Identity + Live Status (clean LTR anchor: Icon -> Name -> Status) -->
+      <div class="tb-cluster brand-cluster no-drag" dir="ltr">
+        <img src="/static/cam/icon-192.png" class="brand-mark" alt="Farzify Cam Studio" />
+        <div class="brand-stack">
+          <div class="brand-row">
+            <span class="brand-title">Farzify Cam</span>
+            <span class="brand-tier">STUDIO</span>
+          </div>
+          <div id="phoneStatusLine" class="brand-sub" dir="rtl">آماده اتصال آیفون یا اندروید</div>
+        </div>
+        <div id="liveBadge" class="status-pill offline" dir="rtl">
+          <span class="status-dot"></span>
+          <span id="liveBadgeText">آفلاین</span>
+        </div>
+      </div>
+
+      <!-- Center: Quiet Technical Telemetry -->
+      <div class="tb-cluster telemetry-cluster no-drag" dir="rtl">
+        <div class="tele-seg" title="سنسور ورودی گوشی">
+          <span class="tele-k">ورودی</span>
+          <span id="statInRes" class="tele-v tabular" dir="ltr">—</span>
+        </div>
+        <div class="tele-div"></div>
+        <div class="tele-seg" title="فرمت رندر و ضبط استودیو">
+          <span class="tele-k">خروجی</span>
+          <select id="outputPresetSelect" class="tele-select tabular" dir="ltr">
+            <option value="3840x2160@24">4K · 24fps (16:9)</option>
+            <option value="3840x2160@30">4K · 30fps (16:9)</option>
+            <option value="2560x1440@24">2K · 24fps (16:9)</option>
+            <option value="1920x1080@24" selected>1080p · 24fps (16:9)</option>
+            <option value="1920x1080@30">1080p · 30fps (16:9)</option>
+            <option value="1920x1080@60">1080p · 60fps (16:9)</option>
+            <option value="2160x3840@24">9:16 Reels · 4K 24</option>
+            <option value="1080x1920@24">9:16 Reels · 1080p 24</option>
+            <option value="1080x1920@60">9:16 Reels · 1080p 60</option>
+          </select>
+        </div>
+        <div class="tele-div"></div>
+        <div class="tele-seg" title="بیت‌ریت زنده شبکه محلی">
+          <span class="tele-k">شبکه</span>
+          <span id="statBitrate" class="tele-v tabular" dir="ltr">0.0 Mbps</span>
+        </div>
+      </div>
+
+      <!-- Right: Studio Actions + Standard Windows Right-Aligned Controls (- [] X) -->
+      <div class="tb-cluster actions-cluster no-drag" dir="ltr">
+        <div class="action-buttons" dir="rtl">
+          <button id="recBtn" class="btn btn-rec btn-sm" title="ضبط مستقیم با میکروفون پی‌سی (R)">
+            <span class="rec-pip"></span>
+            <span id="recBtnText">ضبط 1080p</span>
+          </button>
+
+          <button id="vcamBtn" class="btn btn-quiet btn-sm vcam-trigger" title="ارسال به وب‌کم مجازی OBS">
+            <span class="vcam-led"></span>
+            <span id="vcamBtnText" class="lbl-hide-sm">وب‌کم مجازی</span>
+          </button>
+
+          <button id="compareBtn" class="btn btn-quiet btn-sm" title="مقایسه قبل و بعد افکت (C)">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+            <span class="lbl-hide-lg">قبل و بعد</span>
+          </button>
+
+          <button id="pairModalBtn" class="btn btn-quiet btn-sm" title="اتصال بی‌سیم گوشی با QR">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zm4 4h3v3h-3zm0-4h3m-7 7h3"/></svg>
+            <span class="lbl-hide-md">اتصال گوشی</span>
+          </button>
+
+          <button id="snapshotBtn" class="btn btn-quiet btn-icon btn-sm" title="عکس فوری (Snapshot)">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </button>
+
+          <button id="inspectorDrawerBtn" class="btn btn-quiet btn-icon btn-sm inspector-toggle-btn" title="باز و بسته کردن پنل تنظیمات">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+          </button>
+        </div>
+
+        <!-- Standard Windows Right-Corner Window Controls: Pin, Fullscreen, Minimize, Maximize, Close -->
+        <div id="winControls" class="win-controls" dir="ltr">
+          <div class="tb-sep"></div>
+          <button id="winPinBtn" class="win-btn win-opt" title="سنجاق روی همه پنجره‌ها">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1z"/></svg>
+          </button>
+          <button id="winFsBtn" class="win-btn win-opt" title="تمام‌صفحه (F11)">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          </button>
+          <button id="winMinBtn" class="win-btn" title="کوچک‌کردن">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <button id="winMaxBtn" class="win-btn" title="بزرگ‌نمایی">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1.5"/></svg>
+          </button>
+          <button id="winCloseBtn" class="win-btn win-close" title="بستن برنامه">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         MAIN STUDIO WORKSPACE (Persian RTL — Monitor + Structured Inspector)
+         ================================================================ -->
+    <main class="workspace">
+      <!-- TIER 1: Unobstructed Reference Cinema Monitor -->
+      <section class="stage-col">
+        <div id="viewportWrap" class="viewport-well">
+          <video id="remoteVideo" autoplay playsinline muted class="hidden-video"></video>
+          <canvas id="renderCanvas" width="1920" height="1080"></canvas>
+          <canvas id="overlayCanvas"></canvas>
+
+          <div id="monitorRecPill" class="monitor-rec-pill hidden" dir="ltr">
+            <span class="rec-pip live"></span>
+            <span id="monitorRecTimer" class="tabular">00:00:00</span>
+            <span class="pill-sep">·</span>
+            <span id="monitorRecMb" class="tabular">0.0 MB</span>
+          </div>
+
+          <!-- Smart Sensor Orientation Helper (Only shown if output is 16:9 while phone sensor is still vertical; NEVER recorded!) -->
+          <div id="orientAssistBanner" class="orient-assist hidden">
+            <span id="orientAssistText">سنسور گوشی عمودی است — برای افقی واقعی گوشی را بچرخانید (قفل چرخش خاموش)</span>
+            <button id="orientAssistRotBtn" class="btn btn-secondary btn-sm">گوشی افقی است (چرخاندن ۹۰°)</button>
+            <button id="orientAssistFitBtn" class="btn btn-ghost btn-sm">نمایش بدون برش</button>
+          </div>
+
+          <canvas id="histCanvas" class="hist-canvas hidden" width="196" height="64"></canvas>
+
+          <!-- Editorial Waiting / Pairing State -->
+          <div id="waitingStage" class="waiting-stage">
+            <div class="waiting-card grid-12">
+              <div class="waiting-qr col-span-5">
+                <div class="qr-frame">
+                  <img id="stageQrImg" class="stage-qr" alt="کد اتصال دوربین" />
+                </div>
+                <div class="segmented-sm">
+                  <button id="qrModeDirect" class="seg-btn active">اتصال فوری</button>
+                  <button id="qrModeSetup" class="seg-btn">نصب وب‌اپ آیفون</button>
+                </div>
+                <div id="stageUrlText" class="mono-pill copyable tabular" dir="ltr" title="کلیک برای کپی آدرس اتصال">...</div>
+              </div>
+
+              <div class="waiting-copy col-span-7">
+                <div class="eyebrow">استودیوی بی‌سیم ۴کا و ۲۴ فریم</div>
+                <h2>اتصال آیفون یا اندروید</h2>
+                <p class="lead">دوربین گوشی را روی کد مقابل بگیرید تا تصویر خام سنسور بدون سیم و بدون افت کیفیت مستقیم روی شبکه خانگی وارد استودیو شود.</p>
+
+                <ol class="clean-steps">
+                  <li><span class="step-num">۰۱</span><div class="step-text">گوشی و کامپیوتر به یک وای‌فای مودم مشترک وصل باشند.</div></li>
+                  <li><span class="step-num">۰۲</span><div class="step-text">در سافاری دکمه <b>«روشن کردن دوربین»</b> را بزنید؛ تمام لنزها از اینجا کنترل می‌شوند.</div></li>
+                  <li><span class="step-num">۰۳</span><div class="step-text">میکروفون پی‌سی به‌صورت خودکار با همگام‌سازی دقیق لب آماده ضبط است.</div></li>
+                </ol>
+
+                <div class="waiting-actions">
+                  <button id="demoModeBtn" class="btn btn-primary">تست زنده رنگ و شیدر</button>
+                  <button id="localCamTestBtn" class="btn btn-secondary">تست با وب‌کم سیستم</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="clapFlash" class="clap-flash hidden">دست بزن!</div>
+        </div>
+
+        <!-- Balanced Single-Row Luxury Quick Control Dock -->
+        <footer class="stage-dock">
+          <!-- 1-Click Landscape / Reels / Post Output Orientation Bar -->
+          <div class="dock-section">
+            <span class="dock-label">قالب</span>
+            <div id="aspectDockBar" class="segmented-presets">
+              <button class="preset-pill" data-aspect="16:9" title="ضبط افقی ۱۶:۹ (یوتیوب و سینمایی)">۱۶:۹</button>
+              <button class="preset-pill" data-aspect="9:16" title="ضبط عمودی ۹:۱۶ (ریلز و استوری)">۹:۱۶</button>
+              <button class="preset-pill fmt-extra" data-aspect="4:5" title="پست اینستاگرام ۴:۵">۴:۵</button>
+              <button class="preset-pill fmt-extra" data-aspect="1:1" title="کادر مربع ۱:۱">۱:۱</button>
+              <button class="preset-pill fmt-extra active" data-aspect="auto" title="تطبیق خودکار با چرخش گوشی">خودکار</button>
+            </div>
+          </div>
+
+          <!-- 1-Click Body & Face Smart Framing Buttons -->
+          <div class="dock-section">
+            <span class="dock-label">کادر</span>
+            <div id="smartFrameBar" class="segmented-presets">
+              <button class="preset-pill" data-fmode="face" title="زوم هوشمند روی صورت">صورت</button>
+              <button class="preset-pill active" data-fmode="upper_body" title="صورت، گردن و بخشی از بالاتنه">بالاتنه</button>
+              <button class="preset-pill" data-fmode="half_body" title="نیم‌تنه کامل و میز">نیم‌تنه</button>
+              <button class="preset-pill" data-fmode="wide" title="نمای کامل سنسور بدون زوم">باز</button>
+            </div>
+          </div>
+
+          <!-- Quick Cinema & Utility Micro-Controls -->
+          <div class="dock-section dock-tools">
+            <button id="quickCinematicBtn" class="tool-chip active" title="حالت سینمایی آیفون: 1080p HD 24fps + پرتره سخت‌افزاری + رنگ گرم">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="8" x2="22" y2="8"/><line x1="2" y1="16" x2="22" y2="16"/></svg>
+              <span>سینمایی</span>
+            </button>
+            <button id="quickHandFocusBtn" class="tool-chip" title="تشخیص دست و محصول جلوی دوربین (فوکوس و زوم خودکار روی دست)">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2a8 8 0 0 1-6.5-3.4L3 14.5a2 2 0 0 1 3.1-2.5L8 14"/></svg>
+              <span>فوکوس دست</span>
+            </button>
+            <button id="quickAutoFrameBtn" class="tool-chip tool-icon tool-sec" title="قفل ردیابی هوشمند چهره (Space)" aria-label="ردیابی چهره">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2m8-16h2a2 2 0 0 1 2 2v2m-4 12h2a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="11" r="3"/></svg>
+            </button>
+            <button id="quickRot90Btn" class="tool-chip tool-icon" title="چرخش ۹۰ درجه تصویر (برای گوشی قفل‌چرخشی روی سه‌پایه)" aria-label="چرخش ۹۰ درجه">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+              <span class="rot-badge hidden">90°</span>
+            </button>
+            <button id="quickGridBtn" class="tool-chip tool-icon tool-sec" title="خطوط یک‌سوم (G)" aria-label="گرید یک‌سوم">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
+            </button>
+            <button id="quickSafe916Btn" class="tool-chip tool-icon tool-sec" title="کادر امن عمودی ۹:۱۶ ریلز" aria-label="کادر امن ۹:۱۶">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>
+            </button>
+            <button id="quickHistBtn" class="tool-chip tool-icon tool-sec" title="هیستوگرام زنده" aria-label="هیستوگرام زنده">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 20h18M5 20V12l4-4 4 6 3-8 3 14"/></svg>
+            </button>
+            <button id="quickOledBtn" class="tool-chip tool-icon tool-sec" title="خاموش کردن صفحه گوشی برای ذخیره باتری (OLED)" aria-label="خاموش کردن صفحه گوشی">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+          </div>
+
+          <!-- Mic VU + Hardware Status -->
+          <div class="dock-section dock-status">
+            <div class="mic-pill">
+              <button id="miniMuteBtn" class="mic-icon-btn" title="قطع و وصل میکروفون">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              </button>
+              <div class="mini-vu-track"><div id="miniVuFill" class="mini-vu-fill"></div></div>
+              <span id="miniDbText" class="mono-readout tabular" dir="ltr">-∞</span>
+            </div>
+            <div id="hwTelemetryPill" class="hw-pill tabular" dir="ltr" title="پردازنده و فضای خالی درایو ضبط">
+              <span id="hwCpuText">CPU —</span>
+              <span class="pill-sep">·</span>
+              <span id="hwDiskText">Disk — GB</span>
+            </div>
+          </div>
+        </footer>
+      </section>
+
+      <!-- Responsive Drawer Backdrop Scrim -->
+      <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+
+      <!-- TIER 3: Structured Minimalist Pro Inspector -->
+      <aside id="inspectorPanel" class="inspector">
+        <nav class="insp-nav" role="tablist">
+          <button class="insp-tab active" data-tab="camera" role="tab">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            <span>دوربین</span>
+          </button>
+          <button class="insp-tab" data-tab="frame" role="tab">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+            <span>کادر</span>
+          </button>
+          <button class="insp-tab" data-tab="color" role="tab">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 12l6.4 6.4"/></svg>
+            <span>رنگ</span>
+          </button>
+          <button class="insp-tab" data-tab="bokeh" role="tab">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="3" x2="12" y2="8"/><line x1="12" y1="16" x2="12" y2="21"/></svg>
+            <span>بوکه</span>
+          </button>
+          <button class="insp-tab" data-tab="audio" role="tab">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            <span>ضبط</span>
+          </button>
+        </nav>
+
+        <div class="insp-body">
+          <!-- TAB 1: CAMERA & IPHONE PRO MODES -->
+          <div class="tab-pane active" id="tab-camera">
+            <!-- NEW: iPhone Pro Filming Modes -->
+            <section class="card">
+              <div class="card-head">
+                <h3 class="card-title">حالت‌های فیلم‌برداری آیفون</h3>
+                <span id="activeCameraModeLabel" class="card-meta">سینمایی</span>
+              </div>
+              <div id="iphoneModesGrid" class="modes-grid">
+                <button class="mode-tile active" data-cmode="cinematic">
+                  <strong>سینمایی</strong>
+                  <span>1080p HD · پرتره آیفون</span>
+                </button>
+                <button class="mode-tile" data-cmode="showcase">
+                  <strong>معرفی محصول</strong>
+                  <span>فوکوس خودکار روی دست</span>
+                </button>
+                <button class="mode-tile" data-cmode="portrait">
+                  <strong>پرتره استودیو</strong>
+                  <span>نور چهره · بوکه نرم</span>
+                </button>
+                <button class="mode-tile" data-cmode="macro">
+                  <strong>ماکرو نزدیک</strong>
+                  <span>لنز ۰.۵× · فاصله نزدیک</span>
+                </button>
+                <button class="mode-tile" data-cmode="action">
+                  <strong>اکشن ضدلرزش</strong>
+                  <span>ثبات نرم حرکت</span>
+                </button>
+                <button class="mode-tile" data-cmode="standard">
+                  <strong>ویدیو استاندارد</strong>
+                  <span>تصویر خام و شفاف ۴کا</span>
+                </button>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <h3 class="card-title">لنزهای گوشی</h3>
+                <span class="card-meta">سوییچ ریموت</span>
+              </div>
+              <div id="remoteLensGrid" class="lens-grid">
+                <div class="empty-hint">پس از اتصال گوشی، لنزهای ۰.۵×، ۱× اصلی، ۳× تله و سلفی اینجا نمایش داده می‌شوند.</div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <h3 class="card-title">تنظیمات سنسور و انتقال</h3>
+              </div>
+              <div class="grid-12 form-grid">
+                <div class="field col-span-7">
+                  <label>رزولوشن دوربین</label>
+                  <select id="phoneResSelect" dir="ltr">
+                    <option value="3840x2160">4K UHD (3840×2160)</option>
+                    <option value="2560x1440">2K QHD (2560×1440)</option>
+                    <option value="1920x1080" selected>1080p Full HD</option>
+                    <option value="1280x720">720p HD</option>
+                  </select>
+                </div>
+                <div class="field col-span-5">
+                  <label>فریم‌ریت</label>
+                  <select id="phoneFpsSelect" dir="ltr">
+                    <option value="24" selected>24 fps</option>
+                    <option value="30">30 fps</option>
+                    <option value="60">60 fps</option>
+                  </select>
+                </div>
+                <div class="field col-span-12">
+                  <label>کدک انتقال تصویر</label>
+                  <select id="phoneCodecSelect">
+                    <option value="H264" selected>پایدارترین روی آیفون (H.264)</option>
+                    <option value="H265">فشرده‌سازی پیشرفته (HEVC)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="slider-field">
+                <div class="slider-meta"><span>بیت‌ریت شبکه خانگی</span><span id="valPhoneBitrate" class="val tabular" dir="ltr">18 Mbps</span></div>
+                <input id="phoneBitrateSlider" type="range" min="6" max="50" step="1" value="18" />
+              </div>
+              <div class="grid-12">
+                <button id="applyPhoneFmtBtn" class="btn btn-primary col-span-7">اعمال روی گوشی</button>
+                <button id="renegotiateBtn" class="btn btn-secondary col-span-5">اتصال مجدد</button>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <h3 class="card-title">کنترل سخت‌افزاری لنز</h3>
+              </div>
+              <div id="remoteHwControls" class="empty-hint">
+                روی آیفون، اتوفوکوس تشخیص چهره اپل فعال است و روی اندروید کنترل‌های دستی لنز اینجا باز می‌شوند.
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <h3 class="card-title">تله‌پرامپتر کنار لنز گوشی</h3>
+              </div>
+              <textarea id="prompterInput" rows="3" placeholder="متن یا نکات ویدیو را بنویسید تا بالای صفحه گوشی نزدیک لنز نمایش داده شود..."></textarea>
+              <div class="grid-12">
+                <button id="sendPrompterBtn" class="btn btn-secondary col-span-7">نمایش روی گوشی</button>
+                <button id="clearPrompterBtn" class="btn btn-ghost col-span-5">مخفی</button>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <h3 class="card-title">خروجی تمیز برای نرم‌افزار OBS</h3>
+              </div>
+              <div id="obsCleanUrlBox" class="mono-field" dir="ltr">http://127.0.0.1:18080/studio?mode=clean</div>
+              <button id="copyObsUrlBtn" class="btn btn-secondary full">کپی آدرس خروجی ۴کا برای OBS</button>
+            </section>
+          </div>
+
+          <!-- TAB 2: SMART BODY/FACE FRAMING & HAND AUTOFOCUS -->
+          <div class="tab-pane" id="tab-frame">
+            <section class="card">
+              <div class="card-head">
+                <h3 class="card-title">حالت فوکوس و کادر</h3>
+                <span id="focusModeStatus" class="card-meta">کادر ثابت</span>
+              </div>
+              <div id="focusModeSeg" class="segmented-3">
+                <button class="seg-btn" data-focusmode="face_af" title="تعقیب بالاتنه و چهره + زوم روی آیتم نزدیک لنز">ردیابی خودکار</button>
+                <button class="seg-btn active" data-focusmode="static_rack" title="زوم دستی کاملاً ثابت + فوکوس خودکار روی آیتم جلوی دوربین بدون تکان خوردن کادر">کادر ثابت</button>
+                <button class="seg-btn" data-focusmode="manual" title="قفل کامل زوم و فوکوس دستی بدون هیچ تغییر خودکار">قفل دستی</button>
+              </div>
+              <div class="grid-12">
+                <button id="tapFocusBtn" class="btn btn-secondary btn-sm col-span-7" title="روی هر نقطه از تصویر کلیک کنید تا فوکوس سینمایی همانجا قفل بماند">نقطه فوکوس روی تصویر</button>
+                <button id="clearFocusPtBtn" class="btn btn-ghost btn-sm col-span-5">حذف نقطه</button>
+              </div>
+              <p class="hint">در حالت «کادر ثابت + فوکوس»، کادر و زوم شما کاملاً ثابت می‌ماند؛ فقط وقتی آیتمی را نزدیک لنز می‌آورید رویش فوکوس و پشتش تار می‌شود.</p>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <h3 class="card-title">کادر هوشمند صورت و بالاتنه</h3>
+                <label class="toggle" title="روشن یا خاموش کردن ردیابی هوشمند">
+                  <input id="autoFrameToggle" type="checkbox" />
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+              <p class="hint">با یک کلیک دوربین به‌صورت نرم روی صورت یا بالاتنه شما زوم و قفل می‌شود.</p>
+
+              <div id="frameModeGrid" class="modes-grid">
+                <button class="mode-tile" data-fmode="face">
+                  <strong>فقط صورت</strong>
+                  <span>کلوزآپ دقیق روی چهره</span>
+                </button>
+                <button class="mode-tile active" data-fmode="upper_body">
+                  <strong>صورت و بالاتنه</strong>
+                  <span>کادر استاندارد یوتیوب</span>
+                </button>
+                <button class="mode-tile" data-fmode="half_body">
+                  <strong>نیم‌تنه و میز</strong>
+                  <span>بالاتنه کامل و حرکت دست‌ها</span>
+                </button>
+                <button class="mode-tile" data-fmode="wide">
+                  <strong>نمای باز کامل</strong>
+                  <span>بدون زوم و کراپ</span>
+                </button>
+              </div>
+
+              <div class="toggle-row">
+                <span>زوم سینمایی نرم هنگام صحبت کردن</span>
+                <label class="toggle" title="با تشخیص صدای شما از میکروفون، دوربین روی سنسور ۴کا نرم روی چهره‌تان زوم می‌کند و با سکوت برمی‌گردد">
+                  <input id="speakZoomToggle" type="checkbox" checked />
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+              <div class="slider-field">
+                <div class="slider-meta"><span>فضای بالای سر</span><span id="valHeadroom" class="val tabular" dir="ltr">15%</span></div>
+                <input id="headroomSlider" type="range" min="-0.15" max="0.30" step="0.01" value="0.17" />
+              </div>
+              <div class="slider-field">
+                <div class="slider-meta"><span>نرمی حرکت دوربین</span><span id="valSmooth" class="val tabular" dir="ltr">0.070</span></div>
+                <input id="smoothSlider" type="range" min="0.02" max="0.18" step="0.005" value="0.07" />
+              </div>
+              <div class="slider-field">
+                <div class="slider-meta"><span>ثبات ضدلرزش سر</span><span id="valDeadzone" class="val tabular" dir="ltr">2.5%</span></div>
+                <input id="deadzoneSlider" type="range" min="0.005" max="0.08" step="0.005" value="0.025" />
+              </div>
+            </section>
+
+            <!-- NEW: Hand / Product Showcase Rack-Focus & Auto-Zoom Card -->
+            <section class="card">
+              <div class="card-head">
+                <h3 class="card-title">فوکوس و زوم خودکار روی دست</h3>
+                <span class="card-meta">معرفی محصول</span>
+              </div>
+              <p class="hint">وقتی دست یا محصولی را جلوی دوربین می‌آورید، فوکوس سینمایی روی دست قفل می‌شود و پس از پایین آوردن دست، نرم به صورت برمی‌گردد.</p>
+
+              <div class="toggle-row">
+                <span>تغییر فوکوس سینمایی روی دست و شیء</span>
+                <label class="toggle">
+                  <input id="handFocusToggle" type="checkbox" />
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+              <div class="toggle-row">
+                <span>زوم هوشمند روی دست هنگام نزدیک کردن</span>
+                <label class="toggle">
+                  <input id="handZoomToggle" type="checkbox" />
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+              <label class="check-item">
+                <input id="showFaceBoxCheck" type="checkbox" checked />
+                <span>نمایش نشانگر قفل فوکوس در پیش‌نمایش</span>
+              </label>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <h3 class="card-title">زوم و کادربندی دستی</h3>
+                <button id="resetFrameBtn" class="text-action">بازنشانی</button>
+              </div>
+              <div class="field">
+                <label>نسبت تصویر خروجی</label>
+                <select id="aspectSelect">
+                  <option value="auto" selected>تطبیق خودکار با گوشی (بدون برش)</option>
+                  <option value="16:9">عریض ۱۶:۹ (یوتیوب و سینمایی)</option>
+                  <option value="9:16">عمودی ۹:۱۶ (ریلز اینستاگرام)</option>
+                  <option value="4:5">پرتره ۴:۵ (پست اینستاگرام)</option>
+                  <option value="1:1">مربع ۱:۱</option>
+                </select>
+              </div>
+              <div class="slider-field">
+                <div class="slider-meta"><span>بزرگ‌نمایی دیجیتال</span><span id="valZoom" class="val tabular" dir="ltr">1.00×</span></div>
+                <input id="zoomSlider" type="range" min="1.0" max="3.0" step="0.01" value="1.0" />
+              </div>
+              <div class="slider-field">
+                <div class="slider-meta"><span>جابجایی افقی</span><span id="valPanX" class="val tabular" dir="ltr">0%</span></div>
+                <input id="panXSlider" type="range" min="-0.45" max="0.45" step="0.005" value="0" />
+              </div>
+              <div class="slider-field">
+                <div class="slider-meta"><span>جابجایی عمودی</span><span id="valPanY" class="val tabular" dir="ltr">0%</span></div>
+                <input id="panYSlider" type="range" min="-0.45" max="0.45" step="0.005" value="0" />
+              </div>
+              <div class="slider-field">
+                <div class="slider-meta"><span>تراز افق تصویر</span><span id="valRot" class="val tabular" dir="ltr">0.0°</span></div>
+                <input id="rotSlider" type="range" min="-15" max="15" step="0.2" value="0" />
+              </div>
+              <div class="grid-12">
+                <button id="fitContainBtn" class="btn btn-secondary col-span-6" title="نمایش کامل کادر سنسور گوشی بدون زوم و برش">نمایش کامل</button>
+                <button id="rot90Btn" class="btn btn-secondary col-span-6" title="چرخش ۹۰ درجه تصویر">چرخش ۹۰°</button>
+                <button id="mirrorXBtn" class="btn btn-secondary col-span-6">قرینه افقی</button>
+                <button id="flipYBtn" class="btn btn-secondary col-span-6">وارونه عمودی</button>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <h3 class="card-title">ذخیره قاب دستی (کلیدهای ۱ تا ۴)</h3>
+              </div>
+              <div class="grid-12">
+                <button class="btn btn-secondary btn-sm col-span-3 save-preset-btn" data-slot="1">اسلات ۱</button>
+                <button class="btn btn-secondary btn-sm col-span-3 save-preset-btn" data-slot="2">اسلات ۲</button>
+                <button class="btn btn-secondary btn-sm col-span-3 save-preset-btn" data-slot="3">اسلات ۳</button>
+                <button class="btn btn-secondary btn-sm col-span-3 save-preset-btn" data-slot="4">اسلات ۴</button>
+              </div>
+            </section>
+          </div>
+
+          <!-- TAB 3: COLOR & 3D LUT -->
+          <div class="tab-pane" id="tab-color">
+            <section class="card">
+              <div class="card-head">
+                <h3 class="card-title">پروفایل‌های رنگ سینمایی</h3>
+                <button id="resetColorBtn" class="text-action">ریست رنگ</button>
+              </div>
+              <div id="presetsGrid" class="presets-grid"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <h3 class="card-title">موتور فیلتر سه‌بعدی لوت</h3>
+                <span class="card-meta" dir="ltr">.cube</span>
+              </div>
+              <div class="field">
+                <select id="lutSelect" dir="ltr">
+                  <option value="">بدون فیلتر لوت</option>
+                </select>
+              </div>
+              <div class="slider-field">
+                <div class="slider-meta"><span>شدت اعمال فیلتر</span><span id="valLutInt" class="val tabular" dir="ltr">80%</span></div>
+                <input id="lutIntensitySlider" type="range" min="0" max="1" step="0.01" value="0.80" />
+              </div>
+              <div class="grid-12">
+                <button id="importLutBtn" class="btn btn-primary col-span-7">افزودن فایل لوت</button>
+                <button id="toggleLutBtn" class="btn btn-secondary col-span-5">روشن / خاموش</button>
+                <input id="lutFileInput" type="file" accept=".cube" hidden />
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <h3 class="card-title">اصلاح نور و رنگ حرفه‌ای</h3>
+                <span class="card-meta">دابل‌کلیک = صفر</span>
+              </div>
+              <div id="colorSlidersContainer" class="sliders-stack"></div>
+            </section>
+          </div>
+
+          <!-- TAB 4: OPTICS / DEPTH OF FIELD -->
+          <div class="tab-pane" id="tab-bokeh">
+            <section class="card">
+              <div class="card-head">
+                <h3 class="card-title">منبع بوکه و عمق میدان</h3>
+                <span id="bokehSourceBadge" class="card-meta">سخت‌افزاری آیفون</span>
+              </div>
+              <div id="bokehSourceSeg" class="segmented-sm">
+                <button class="seg-btn active" data-bsource="hardware">سخت‌افزاری آیفون</button>
+                <button class="seg-btn" data-bsource="software">نرم‌افزاری گرافیک</button>
+              </div>
+              <p class="hint">در حالت «سخت‌افزاری آیفون»، بوکه نرم‌افزاری کاملاً خاموش است تا عمق سه‌بعدی واقعی LiDAR آیفون ۱۳ پرو بدون هیچ خطای لبه روی میکروفون و مو عمل کند.</p>
+              <ol class="clean-steps">
+                <li><span class="step-num">۰۱</span><div class="step-text">وقتی دوربین در سافاری باز است، از بالا-راست آیفون بکشید پایین (<span class="bidi-en">Control Center</span>).</div></li>
+                <li><span class="step-num">۰۲</span><div class="step-text">بالای صفحه روی <span class="bidi-en">Audio &amp; Video</span> (یا <span class="bidi-en">Video Effects</span>) بزنید.</div></li>
+                <li><span class="step-num">۰۳</span><div class="step-text">گزینه <span class="bidi-en">f Portrait</span> را روشن کنید و اسلایدر <span class="bidi-en">DEPTH</span> را تنظیم کنید (آیفون برای همیشه ذخیره می‌کند).</div></li>
+              </ol>
+              <button id="sendIosPortraitTipBtn" class="btn btn-primary full">نمایش راهنمای فعال‌سازی روی صفحه آیفون</button>
+            </section>
+
+            <section class="card" id="softwareBokehCard">
+              <div class="card-head">
+                <h3 class="card-title">بوکه نرم‌افزاری گرافیک (اختیاری)</h3>
+                <span class="card-meta">فقط در صورت نیاز</span>
+              </div>
+              <p class="hint">فقط برای گوشی‌های اندروید یا وب‌کم که بوکه سخت‌افزاری اپل ندارند. روی آیفون ۱۳ پرو خاموش (۰٪) بگذارید.</p>
+
+              <div class="slider-field">
+                <div class="slider-meta"><span>شدت بوکه نرم‌افزاری</span><span id="valBokeh" class="val tabular" dir="ltr">0%</span></div>
+                <input id="bokehSlider" type="range" min="0" max="1" step="0.02" value="0" />
+              </div>
+              <div class="slider-field">
+                <div class="slider-meta"><span>نرمی لبه سوژه</span><span id="valFeather" class="val tabular" dir="ltr">45%</span></div>
+                <input id="featherSlider" type="range" min="0.05" max="1.0" step="0.02" value="0.45" />
+              </div>
+              <div class="slider-field">
+                <div class="slider-meta"><span>تیره‌کردن نور پس‌زمینه</span><span id="valBgDim" class="val tabular" dir="ltr">0%</span></div>
+                <input id="bgDimSlider" type="range" min="0" max="1" step="0.02" value="0" />
+              </div>
+              <div class="toggle-row">
+                <span>حفظ وضوح میکروفون و اشیای نزدیک</span>
+                <label class="toggle" title="از تار شدن میکروفون روبه‌روی شما جلوگیری می‌کند و فقط پس‌زمینه اتاق را تار می‌کند">
+                  <input id="micProtectCheck" type="checkbox" checked />
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+              <div class="grid-12">
+                <button id="bokehSubtleBtn" class="btn btn-secondary col-span-7">تست بوکه نرم‌افزاری</button>
+                <button id="bokehOffBtn" class="btn btn-ghost col-span-5">خاموش (۰٪)</button>
+              </div>
+            </section>
+          </div>
+
+          <!-- TAB 5: AUDIO & RECORDING -->
+          <div class="tab-pane" id="tab-audio">
+            <section class="card">
+              <div class="card-head">
+                <h3 class="card-title">میکروفون پی‌سی و همگام‌سازی</h3>
+                <button id="refreshMicBtn" class="text-action">بروزرسانی</button>
+              </div>
+
+              <div class="field">
+                <label>ورودی میکروفون</label>
+                <select id="micSelect" dir="ltr"></select>
+              </div>
+
+              <div class="vu-block">
+                <div class="vu-track"><div id="vuBarFill" class="vu-fill"></div></div>
+                <div class="vu-scale tabular" dir="ltr">
+                  <span id="vuRmsText">-60 dB</span>
+                  <span id="vuPeakText">Peak -60 dB</span>
+                </div>
+              </div>
+
+              <div class="slider-field">
+                <div class="slider-meta"><span>تقویت ورودی صدا</span><span id="valMicGain" class="val tabular" dir="ltr">0.0 dB</span></div>
+                <input id="micGainSlider" type="range" min="-12" max="18" step="0.5" value="0" />
+              </div>
+
+              <div class="toggle-row">
+                <span>همگام‌سازی خودکار صدا با تأخیر دوربین</span>
+                <label class="toggle" title="اندازه‌گیری خودکار تأخیر تصویر گوشی و تنظیم دقیق میکروفون">
+                  <input id="autoLipSyncCheck" type="checkbox" checked />
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+              <div class="slider-field">
+                <div class="slider-meta">
+                  <span>تاخیر همگام‌سازی لب <small id="measuredLatencyBadge" class="card-meta tabular" dir="ltr"></small></span>
+                  <span id="valSyncMs" class="val tabular" dir="ltr">40 ms</span>
+                </div>
+                <input id="syncMsSlider" type="range" min="0" max="600" step="5" value="40" />
+              </div>
+
+              <label class="check-item">
+                <input id="hpFilterCheck" type="checkbox" checked />
+                <span>فیلتر حذف بم محیطی و صدای فن</span>
+              </label>
+              <label class="check-item">
+                <input id="broadcastVoiceCheck" type="checkbox" />
+                <span>پردازش صدای گرم استودیویی و کمپرسور</span>
+              </label>
+              <label class="check-item">
+                <input id="monitorMicCheck" type="checkbox" />
+                <span>شنیدن صدای خودم در هدفون</span>
+              </label>
+
+              <div class="grid-12">
+                <button id="clapSyncBtn" class="btn btn-secondary col-span-7">تست همگام‌سازی صدا</button>
+                <button id="micMuteBtn" class="btn btn-ghost col-span-5">بی‌صدا</button>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <h3 class="card-title">تنظیمات ضبط سخت‌افزاری</h3>
+              </div>
+              <div class="grid-12 form-grid">
+                <div class="field col-span-12">
+                  <label>موتور انکودر گرافیکی</label>
+                  <select id="encoderSelect"></select>
+                </div>
+                <div class="field col-span-12">
+                  <label>فرمت فایل ذخیره</label>
+                  <select id="containerSelect">
+                    <option value="mp4" selected>فرمت MP4 (آماده تدوین پریمیر و داوینچی)</option>
+                    <option value="mkv">فرمت MKV (ایمن در برابر قطع برق)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="slider-field">
+                <div class="slider-meta"><span>بیت‌ریت مسترینگ</span><span id="valRecBitrate" class="val tabular" dir="ltr">35 Mbps</span></div>
+                <input id="recBitrateSlider" type="range" min="15" max="80" step="5" value="35" />
+              </div>
+              <label class="check-item">
+                <input id="cfrMasterCheck" type="checkbox" checked />
+                <span>قفل فریم‌ریت ثابت (جلوگیری از ناهماهنگی صدا)</span>
+              </label>
+
+              <div class="field">
+                <label>مسیر ذخیره ویدیوها</label>
+                <div class="path-row">
+                  <input id="recFolderInput" type="text" dir="ltr" placeholder="Recordings" />
+                  <button id="browseFolderBtn" class="btn btn-secondary btn-sm">انتخاب</button>
+                </div>
+              </div>
+              <button id="openFolderBtn" class="btn btn-secondary btn-sm full">باز کردن پوشه ضبط‌ها</button>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <h3 class="card-title">تنظیمات وب‌کم مجازی</h3>
+              </div>
+              <div class="field">
+                <label>کیفیت خروجی برای دیسکورد، زوم و OBS</label>
+                <select id="vcamResSelect" dir="ltr">
+                  <option value="1920x1080@30" selected>1080p · 30fps</option>
+                  <option value="1920x1080@24">1080p · 24fps</option>
+                  <option value="1280x720@30">720p · 30fps</option>
+                </select>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <h3 class="card-title">آرشیو ویدیوهای ضبط‌شده</h3>
+              </div>
+              <div id="recordingsList" class="recordings-list">
+                <div class="empty-hint">هنوز ویدیویی ضبط نشده است.</div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Minimalist Pairing Modal -->
+  <div id="pairModal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <h3>اتصال بی‌سیم دوربین گوشی</h3>
+          <p class="modal-sub">اسکن کد با دوربین آیفون یا اندروید روی وای‌فای مشترک</p>
+        </div>
+        <button id="closePairModalBtn" class="btn btn-quiet btn-icon btn-sm" title="بستن">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="field">
+        <label>کارت شبکه محلی</label>
+        <select id="nicSelect" dir="ltr"></select>
+      </div>
+
+      <div class="grid-12 modal-qrs">
+        <div class="qr-card col-span-6">
+          <span class="qr-label">۱. اتصال فوری دوربین</span>
+          <div class="qr-frame sm"><img id="modalQrCam" alt="کد اتصال مستقیم" /></div>
+          <div id="modalCamUrl" class="mono-pill copyable tabular" dir="ltr" title="کلیک برای کپی آدرس"></div>
+        </div>
+        <div class="qr-card col-span-6">
+          <span class="qr-label accent">۲. نصب وب‌اپ تمام‌صفحه آیفون</span>
+          <div class="qr-frame sm"><img id="modalQrSetup" alt="کد نصب وب‌اپ" /></div>
+          <div id="modalSetupUrl" class="mono-pill copyable tabular" dir="ltr" title="کلیک برای کپی آدرس"></div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <p class="hint">اگر گوشی صفحه را باز نکرد، یک‌بار مجوز فایروال شبکه محلی را فعال کنید.</p>
+        <button id="firewallSetupBtn" class="btn btn-secondary btn-sm">تنظیم خودکار فایروال</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="/static/studio/studio.js?v=36"></script>
+</body>
+</html>

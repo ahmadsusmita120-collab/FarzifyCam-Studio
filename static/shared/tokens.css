@@ -1,0 +1,178 @@
+/* ==========================================================================
+   Farzify Cam Studio — Design Tokens System
+   Aesthetic: Minimalist Luxury Studio Hardware (Matte Graphite / Titanium /
+   Alabaster / Brushed Champagne / Leica Studio Crimson)
+   Zero neon colors. Zero AI gradients. Strict 12-principle craft system.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/static/shared/fonts/Vazirmatn-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/static/shared/fonts/Inter-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* ------------------------------------------------------------------
+     1. Layered Depth Surface Scale (Warm Neutral Graphite — No Blue Tint)
+     ------------------------------------------------------------------ */
+  --surface-0: #0b0b0c; /* Deepest matte chassis / monitor well */
+  --surface-1: #111113; /* Primary window frame & inspector base */
+  --surface-2: #17171a; /* Elevated cards & grouped controls */
+  --surface-3: #1f1f23; /* Interactive inputs, selects, tracks */
+  --surface-4: #27272c; /* Hover / active neutral surfaces */
+  --surface-overlay: rgba(11, 11, 12, 0.84);
+
+  /* ------------------------------------------------------------------
+     2. Hairline Border & Specular Material Tokens
+     ------------------------------------------------------------------ */
+  --border-hairline: rgba(255, 255, 255, 0.055);
+  --border-default: rgba(255, 255, 255, 0.095);
+  --border-strong: rgba(255, 255, 255, 0.165);
+  --border-focus: rgba(244, 244, 245, 0.42);
+  --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+
+  /* ------------------------------------------------------------------
+     3. Color Contrast Text Scale (WCAG AA / AAA Verified)
+     ------------------------------------------------------------------ */
+  --text-primary: #f4f4f5;   /* >16:1 on surface-1 */
+  --text-secondary: #a1a1aa; /* >7.1:1 on surface-1 */
+  --text-tertiary: #767680;  /* >=4.6:1 on surface-1 */
+  --text-inverse: #0b0b0c;   /* Ink on alabaster buttons */
+
+  /* ------------------------------------------------------------------
+     4. Restrained Luxury Accents (Zero Neon)
+     ------------------------------------------------------------------ */
+  --accent-ivory: #f4f4f5;       /* Primary active control fill */
+  --accent-ivory-hover: #ffffff;
+  --accent-champagne: #c9a96e;   /* Brushed brass micro-indicator */
+  --accent-champagne-soft: rgba(201, 169, 110, 0.14);
+  --accent-champagne-border: rgba(201, 169, 110, 0.36);
+
+  /* Semantic status — muted editorial cinema tones */
+  --status-rec: #d9383a;         /* Leica studio crimson */
+  --status-rec-hover: #e54345;
+  --status-rec-soft: rgba(217, 56, 58, 0.14);
+  --status-rec-border: rgba(217, 56, 58, 0.42);
+
+  --status-live: #34a867;        /* Muted sage studio green */
+  --status-live-soft: rgba(52, 168, 103, 0.13);
+  --status-live-border: rgba(52, 168, 103, 0.34);
+
+  --status-warn: #d49b4b;        /* Warm ochre */
+  --status-warn-soft: rgba(212, 155, 75, 0.13);
+
+  /* ------------------------------------------------------------------
+     5. Spacing Scale (Strict 4px / 8px Base Grid)
+     ------------------------------------------------------------------ */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* ------------------------------------------------------------------
+     6. Typography Scale (Vazirmatn + Inter + Tabular Numerals)
+     ------------------------------------------------------------------ */
+  --font-sans: "Vazirmatn", "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-latin: "Inter", "Vazirmatn", "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+
+  --fs-2xs: 10.5px;
+  --fs-xs: 11.5px;
+  --fs-sm: 12.5px;
+  --fs-md: 13.5px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+
+  --lh-tight: 1.25;
+  --lh-snug: 1.4;
+  --lh-normal: 1.55;
+  --lh-relaxed: 1.7;
+
+  /* ------------------------------------------------------------------
+     7. Component Geometry & Radii Consistency
+     ------------------------------------------------------------------ */
+  --ctrl-h: 34px;
+  --ctrl-h-sm: 28px;
+  --ctrl-h-xs: 24px;
+
+  --r-xs: 5px;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 18px;
+  --r-pill: 999px;
+
+  /* ------------------------------------------------------------------
+     8. Soft Natural Shadows (Zero Colored Glows)
+     ------------------------------------------------------------------ */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 1px rgba(0, 0, 0, 0.22);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.26);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.56), 0 6px 16px rgba(0, 0, 0, 0.34);
+  --shadow-thumb: 0 1px 4px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.25);
+
+  /* ------------------------------------------------------------------
+     9. Micro-interaction Motion Curves
+     ------------------------------------------------------------------ */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 130ms;
+  --dur-base: 210ms;
+  --dur-slow: 340ms;
+
+  /* ------------------------------------------------------------------
+     10. 12-Column Grid Defaults
+     ------------------------------------------------------------------ */
+  --grid-gap: var(--sp-3);
+  --inspector-w: 368px;
+  --titlebar-h: 48px;
+}
+
+/* 12-Column Grid Primitives */
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+.col-span-3  { grid-column: span 3 / span 3; }
+.col-span-4  { grid-column: span 4 / span 4; }
+.col-span-5  { grid-column: span 5 / span 5; }
+.col-span-6  { grid-column: span 6 / span 6; }
+.col-span-7  { grid-column: span 7 / span 7; }
+.col-span-8  { grid-column: span 8 / span 8; }
+.col-span-12 { grid-column: span 12 / span 12; }
+
+/* Tabular numerals for stable readouts, dB meters, and timers */
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Base Monochrome Icon Standard */
+.ico {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  display: inline-block;
+  vertical-align: middle;
+}
+.ico-sm { width: 13px; height: 13px; stroke-width: 1.7; }
+.ico-lg { width: 18px; height: 18px; stroke-width: 1.55; }

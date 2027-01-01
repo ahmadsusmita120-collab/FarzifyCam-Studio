@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Farzify Cam" />
+  <meta name="theme-color" content="#0b0b0c" />
+  <link rel="manifest" href="/cam/manifest.json" />
+  <link rel="apple-touch-icon" href="/static/cam/icon-192.png" />
+  <title>Farzify Cam</title>
+  <link rel="stylesheet" href="/static/shared/tokens.css?v=36" />
+  <link rel="stylesheet" href="/static/cam/cam.css?v=36" />
+</head>
+<body>
+  <div id="app" class="cam-app">
+    <video id="localVideo" autoplay playsinline muted></video>
+    <div id="tallyBorder" class="tally-border"></div>
+
+    <div id="prompterBox" class="prompter-box hidden">
+      <div id="prompterText" class="prompter-text"></div>
+    </div>
+    <div id="orientHint" class="orient-hint hidden"></div>
+
+    <!-- Minimal Leica-Grade Viewfinder HUD -->
+    <header class="top-hud">
+      <div class="hud-group">
+        <div id="statusPill" class="pill pill-idle">
+          <span class="dot"></span>
+          <span id="statusText">آماده اتصال</span>
+        </div>
+        <div id="recBadge" class="pill pill-rec hidden">
+          <span class="rec-dot"></span>
+          <span id="recTimer" class="tabular">REC 00:00</span>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <span id="telemetryText" class="telemetry tabular">1080p · 24fps</span>
+        <button id="oledBtn" class="icon-btn" title="حالت ذخیره باتری OLED">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button id="torchBtn" class="icon-btn hidden" title="فلش LED">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </button>
+        <button id="settingsToggleBtn" class="icon-btn" title="تنظیمات دوربین">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Minimal Luxury Start Card -->
+    <div id="startOverlay" class="start-overlay">
+      <div class="start-card">
+        <img src="/static/cam/icon-192.png" class="brand-logo" alt="Farzify Cam" />
+        <div class="brand-head">
+          <h1>Farzify Cam</h1>
+          <p class="subtitle">اتصال بی‌سیم 4K · 24fps به Farzify Cam Studio</p>
+        </div>
+
+        <div class="quick-opts">
+          <label class="opt-group">
+            <span>رزولوشن سنسور</span>
+            <select id="initRes">
+              <option value="3840x2160">4K UHD · خام</option>
+              <option value="2560x1440">2K QHD</option>
+              <option value="1920x1080" selected>1080p HD · سینمایی</option>
+              <option value="1280x720">720p HD</option>
+            </select>
+          </label>
+          <label class="opt-group">
+            <span>فریم‌ریت</span>
+            <select id="initFps">
+              <option value="24" selected>24 fps · سینمایی</option>
+              <option value="30">30 fps · استاندارد</option>
+              <option value="60">60 fps · روان</option>
+            </select>
+          </label>
+          <label class="opt-group">
+            <span>لنز شروع</span>
+            <select id="initFacing">
+              <option value="environment" selected>پشت · اصلی ۱×</option>
+              <option value="user">دوربین سلفی</option>
+            </select>
+          </label>
+          <label class="opt-group">
+            <span>بیت‌ریت شبکه</span>
+            <select id="initBitrate">
+              <option value="35">35 Mbps · مستر 4K</option>
+              <option value="25">25 Mbps · بسیار بالا</option>
+              <option value="18" selected>18 Mbps · سریع</option>
+              <option value="10">10 Mbps · سبک</option>
+            </select>
+          </label>
+        </div>
+
+        <button id="startCamBtn" class="start-btn">روشن کردن دوربین و اتصال به استودیو</button>
+        <p id="startError" class="start-error hidden"></p>
+        <p class="ios-tip">حالت پیش‌فرض <span class="bidi-en">1080p HD</span> برای بوکه سخت‌افزاری آیفون ۱۳ پرو بهینه شده است (<span class="bidi-en">Control Center → Audio &amp; Video → f Portrait</span>). برای <span class="bidi-en">4K</span> خام، حالت «ویدیو استاندارد» را در استودیو انتخاب کنید.</p>
+      </div>
+    </div>
+
+    <!-- Bottom Viewfinder Dock -->
+    <footer id="bottomDock" class="bottom-dock hidden">
+      <div id="lensBar" class="lens-bar"></div>
+      <div class="dock-actions">
+        <button id="flipBtn" class="dock-btn">تعویض دوربین</button>
+        <button id="orientBtn" class="dock-btn">افقی / عمودی</button>
+        <button id="qualityCycleBtn" class="dock-btn tabular">1080p 24fps</button>
+        <button id="reconnectBtn" class="dock-btn">اتصال مجدد</button>
+        <button id="stopBtn" class="dock-btn danger">توقف</button>
+      </div>
+    </footer>
+
+    <!-- Side Settings Drawer -->
+    <aside id="drawer" class="drawer hidden">
+      <div class="drawer-head">
+        <strong>تنظیمات سنسور و لنز</strong>
+        <button id="closeDrawerBtn" class="icon-btn">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <label class="field">
+          <span>انتخاب دقیق لنز</span>
+          <select id="rawDeviceSelect"></select>
+        </label>
+        <label class="field">
+          <span>رزولوشن و فریم‌ریت</span>
+          <div class="row-2">
+            <select id="liveRes">
+              <option value="3840x2160">4K UHD</option>
+              <option value="2560x1440">2K QHD</option>
+              <option value="1920x1080">1080p</option>
+              <option value="1280x720">720p</option>
+            </select>
+            <select id="liveFps">
+              <option value="24">24 fps</option>
+              <option value="30">30 fps</option>
+              <option value="60">60 fps</option>
+            </select>
+          </div>
+        </label>
+        <label class="field">
+          <span>بیت‌ریت انتقال: <b id="brVal" class="tabular">18 Mbps</b></span>
+          <input id="liveBitrate" type="range" min="6" max="50" step="1" value="18" />
+        </label>
+        <div id="hwSliders" class="hw-sliders"></div>
+        <div id="capsNote" class="caps-note"></div>
+      </div>
+    </aside>
+
+    <!-- Pure-Black OLED Thermal & Battery Saver -->
+    <div id="oledCurtain" class="oled-curtain hidden">
+      <div class="oled-inner">
+        <div id="oledRecDot" class="oled-dot"></div>
+        <div id="oledStats" class="oled-stats tabular">OLED Saver · 1080p 24fps</div>
+        <div class="oled-hint">برای نمایش مجدد دوبار لمس کنید</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/cam/cam.js?v=36"></script>
+</body>
+</html>

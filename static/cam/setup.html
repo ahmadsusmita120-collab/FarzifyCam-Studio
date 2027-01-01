@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0b0c" />
+  <title>Farzify Cam — راه‌اندازی گوشی</title>
+  <link rel="stylesheet" href="/static/shared/tokens.css?v=35" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font-sans);
+      background: var(--surface-0);
+      color: var(--text-primary);
+      padding: var(--sp-5) var(--sp-4) var(--sp-8);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--sp-4); }
+    .hero {
+      display: flex; align-items: center; gap: var(--sp-3);
+      padding: var(--sp-4); border-radius: var(--r-xl);
+      background: var(--surface-1); border: 1px solid var(--border-default);
+      box-shadow: var(--edge-highlight), var(--shadow-md);
+    }
+    .hero img { width: 52px; height: 52px; border-radius: 14px; }
+    .hero h1 { margin: 0; font-family: var(--font-latin); font-size: var(--fs-lg); font-weight: 600; }
+    .hero p { margin: 3px 0 0; font-size: var(--fs-xs); color: var(--text-secondary); }
+    .card {
+      background: var(--surface-1); border: 1px solid var(--border-hairline);
+      border-radius: var(--r-xl); padding: var(--sp-5);
+      display: flex; flex-direction: column; gap: var(--sp-3);
+      box-shadow: var(--edge-highlight), var(--shadow-sm);
+    }
+    .eyebrow {
+      font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em;
+      color: var(--accent-champagne);
+    }
+    h2 { margin: 0; font-size: var(--fs-md); font-weight: 700; }
+    p, li { margin: 0; font-size: var(--fs-xs); line-height: var(--lh-relaxed); color: var(--text-secondary); }
+    ol { margin: 0; padding-right: 18px; display: flex; flex-direction: column; gap: 6px; }
+    .bidi-en { direction: ltr; unicode-bidi: isolate; font-family: var(--font-latin); font-weight: 600; color: var(--text-primary); }
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      text-decoration: none; font-weight: 600; font-size: var(--fs-sm);
+      height: 44px; padding: 0 var(--sp-4); border-radius: var(--r-md);
+      border: 1px solid transparent; cursor: pointer;
+      transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast) ease;
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn-primary { background: var(--accent-ivory); color: var(--text-inverse); }
+    .btn-secondary {
+      background: var(--surface-3); color: var(--text-primary);
+      border-color: var(--border-default);
+    }
+    .btn-accent {
+      background: var(--accent-champagne-soft); color: #f3e5c8;
+      border-color: var(--accent-champagne-border);
+    }
+    .url-box {
+      direction: ltr; text-align: center; font-family: var(--font-mono);
+      font-size: 11.5px; color: var(--text-secondary); background: var(--surface-0);
+      border: 1px solid var(--border-hairline);
+      padding: 9px 12px; border-radius: var(--r-sm); word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <img src="/static/cam/icon-192.png" alt="Farzify Cam" />
+      <div>
+        <h1>Farzify Cam Studio</h1>
+        <p>دوربین بی‌سیم 4K · 24fps برای آیفون و اندروید</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="eyebrow">روش اول · اتصال فوری</span>
+      <h2>باز کردن مستقیم دوربین بدون نصب پروفایل</h2>
+      <p>دکمه زیر را لمس کنید. در صورت نمایش هشدار گواهی شبکه محلی در <span class="bidi-en">Safari</span>، روی <span class="bidi-en">Show Details → Visit this website</span> (و در <span class="bidi-en">Chrome</span> روی <span class="bidi-en">Advanced → Proceed</span>) بزنید.</p>
+      <a id="openCamBtn" class="btn btn-primary" href="#">ورود به دوربین Farzify Cam</a>
+      <div id="camUrlLabel" class="url-box tabular">...</div>
+    </div>
+
+    <div class="card">
+      <span class="eyebrow">روش دوم · نصب تمام‌صفحه روی آیفون (PWA)</span>
+      <h2>آیکون اختصاصی روی صفحه اصلی بدون نوار Safari</h2>
+      <ol>
+        <li>پروفایل گواهی شبکه محلی را دانلود و <span class="bidi-en">Allow</span> کنید.</li>
+        <li>در آیفون وارد <span class="bidi-en">Settings → Profile Downloaded → Install</span> شوید.</li>
+        <li>وارد <span class="bidi-en">Settings → General → About → Certificate Trust Settings</span> شده و گواهی <span class="bidi-en">Farzify Cam Studio Local Root CA</span> را فعال کنید.</li>
+        <li>دکمه بالای صفحه را در <span class="bidi-en">Safari</span> باز کرده و گزینه <span class="bidi-en">Share → Add to Home Screen</span> را انتخاب کنید.</li>
+      </ol>
+      <a class="btn btn-accent" href="/certs/farzify-ca.mobileconfig">دانلود پروفایل اعتماد iOS (.mobileconfig)</a>
+      <a class="btn btn-secondary" href="/certs/farzify-ca.crt">دانلود گواهی شبکه محلی اندروید (.crt)</a>
+    </div>
+  </div>
+
+  <script>
+    (async () => {
+      const params = new URLSearchParams(location.search);
+      const room = params.get('room') || 'main';
+      const host = location.hostname;
+      let httpsPort = 8443;
+      try {
+        const st = await (await fetch('/api/state', { cache: 'no-store' })).json();
+        if (st && st.https_port) httpsPort = st.https_port;
+      } catch (_) {}
+      const camUrl = `https://${host}:${httpsPort}/cam?room=${encodeURIComponent(room)}`;
+      document.getElementById('openCamBtn').href = camUrl;
+      document.getElementById('camUrlLabel').textContent = camUrl;
+    })();
+  </script>
+</body>
+</html>

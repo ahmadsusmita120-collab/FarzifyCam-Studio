@@ -1,0 +1,32 @@
+# Local runtime data & generated per-machine certificates (NEVER commit private keys!)
+certs/
+*.key
+*.pfx
+*.crt
+*.cer
+*.pem
+*.mobileconfig
+
+# User personal recordings & local app state
+Recordings/
+config.json
+.webview2-data/
+*.mp4
+*.mkv
+*.webm
+*.raw.*
+
+# Build outputs & portable archives
+app/
+dist/
+native-win/bin/
+native-win/obj/
+*.zip
+*.lnk
+
+# OS & IDE noise
+.DS_Store
+Thumbs.db
+.vs/
+.vscode/
+*.user
